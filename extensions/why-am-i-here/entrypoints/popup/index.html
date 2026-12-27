@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why Am I Here?</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <img src="/icon/48.png" width="38" height="38" alt="">
+        <div>
+          <h1>Why Am I Here?</h1>
+          <p>Make time for what you came to do.</p>
+        </div>
+      </header>
+
+      <section class="panel" aria-labelledby="sites-heading">
+        <h2 id="sites-heading">Watched sites</h2>
+        <p class="hint">Ask for an intent on these sites and their subdomains.</p>
+        <ul id="sites"></ul>
+        <form id="site-form">
+          <input id="site-input" type="text" aria-label="Domain to watch" placeholder="e.g. news.ycombinator.com" maxlength="253" autocomplete="off" spellcheck="false" required disabled>
+          <button id="add" type="submit" disabled>Add</button>
+        </form>
+        <p id="settings-message" class="hint" role="status"></p>
+      </section>
+
+      <section class="panel duration">
+        <label for="duration">Default nudge</label>
+        <select id="duration" disabled>
+          <option value="5">5 minutes</option>
+          <option value="10" selected>10 minutes</option>
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+        </select>
+      </section>
+
+      <section class="panel" aria-labelledby="history-heading">
+        <div class="history-head">
+          <div>
+            <h2 id="history-heading">Recent intents</h2>
+            <p class="hint">Only stored on this device.</p>
+          </div>
+          <button id="clear" type="button" disabled>Clear history</button>
+        </div>
+        <p id="empty" class="hint">No recent intents yet.</p>
+        <ol id="history" hidden></ol>
+        <p id="history-message" class="hint" role="status"></p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

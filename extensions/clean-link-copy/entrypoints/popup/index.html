@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clean Link Copy</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <img src="/icon/48.png" alt="" width="38" height="38">
+        <div>
+          <h1>Clean Link Copy</h1>
+          <p>Share the link, not the tracking.</p>
+        </div>
+      </header>
+
+      <section class="preview" aria-labelledby="preview-label">
+        <div class="preview-head">
+          <h2 id="preview-label">Clean link</h2>
+          <span id="clean-status" class="badge" hidden>Already clean</span>
+        </div>
+        <p id="preview-url" class="url">Checking this tab…</p>
+        <ul id="removed" class="chips" aria-label="Removed parameters" hidden></ul>
+      </section>
+
+      <button id="copy" class="primary" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <span id="copy-label">Copy Clean Link</span>
+      </button>
+      <p id="copy-message" class="message" role="status"></p>
+
+      <dl class="stats" aria-label="Local statistics">
+        <div><dt>Links copied</dt><dd id="links-cleaned">0</dd></div>
+        <div><dt>Params stripped</dt><dd id="params-stripped">0</dd></div>
+      </dl>
+
+      <section class="settings" aria-labelledby="custom-heading">
+        <h2 id="custom-heading">Custom parameters</h2>
+        <p id="custom-hint">Always remove these names, too.</p>
+        <form id="custom-form">
+          <input id="custom-name" aria-label="Parameter name" aria-describedby="custom-hint" placeholder="e.g. campaign_id" maxlength="100" autocomplete="off" spellcheck="false">
+          <button type="submit" id="add" disabled>Add</button>
+        </form>
+        <ul id="custom-list" class="chips" aria-label="Custom parameters" hidden></ul>
+        <p id="custom-message" class="message" role="status"></p>
+      </section>
+
+      <footer><span>Stats stay on this device</span><kbd id="shortcut" hidden></kbd></footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

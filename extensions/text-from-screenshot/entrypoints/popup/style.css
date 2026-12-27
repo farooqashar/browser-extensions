@@ -1,0 +1,47 @@
+:root {
+  color-scheme: light dark;
+  font: 14px/1.45 system-ui, sans-serif;
+  --paper: #f5f8fd;
+  --card: #fff;
+  --ink: #182332;
+  --muted: #4b5a70;
+  --line: #d0dbeb;
+  --accent: #174f96;
+  --on-accent: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121923;
+    --card: #1a2534;
+    --ink: #eef4ff;
+    --muted: #becce2;
+    --line: #436080;
+    --accent: #b8d8ff;
+    --on-accent: #14243a;
+  }
+}
+* { box-sizing: border-box; }
+body { width: 360px; margin: 0; background: var(--paper); color: var(--ink); }
+main { display: grid; gap: 15px; padding: 18px; }
+h1, h2, p, ul { margin: 0; }
+h1 { font-size: 23px; line-height: 1.2; letter-spacing: -.025em; }
+h2 { font-size: 15px; }
+header > p:last-child { margin-top: 6px; color: var(--muted); }
+.eyebrow { margin-bottom: 5px; color: var(--accent); font-size: 10px; font-weight: 750; letter-spacing: .12em; }
+.capture { padding: 11px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); }
+button { border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 5px 10px; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { width: 100%; background: var(--accent); border-color: var(--accent); color: var(--on-accent); padding: 9px; }
+.shortcut { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--muted); font-size: 12px; }
+kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.status { margin-top: 7px; color: var(--accent); font-size: 12px; }
+.status:empty { display: none; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.quiet { background: transparent; border-color: transparent; color: var(--accent); }
+.empty { color: var(--muted); font-size: 12px; }
+ul { display: grid; gap: 6px; padding: 0; list-style: none; max-height: 295px; overflow: auto; }
+li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+li p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+time { color: var(--muted); font-size: 11px; }

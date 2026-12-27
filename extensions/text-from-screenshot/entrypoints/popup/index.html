@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Text from Screenshot</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">LOCAL SCREEN OCR</p>
+        <h1>Text from Screenshot</h1>
+        <p>Copy text from an image or any visible part of a page.</p>
+      </header>
+      <section class="capture" aria-label="New capture">
+        <button id="capture" class="primary" type="button">Select area to OCR</button>
+        <p class="shortcut">Keyboard shortcut <kbd id="shortcut">Alt+Shift+S</kbd></p>
+        <p id="status" class="status" role="status"></p>
+      </section>
+      <section aria-labelledby="history-title">
+        <div class="heading">
+          <h2 id="history-title">Recent captures</h2>
+          <button id="clear" class="quiet" type="button" disabled>Clear</button>
+        </div>
+        <ul id="history"></ul>
+        <p id="empty" class="empty">Your last 10 captures stay on this device.</p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

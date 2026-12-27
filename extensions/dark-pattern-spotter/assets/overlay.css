@@ -1,0 +1,43 @@
+:host {
+  all: initial !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  font: 700 10px/1.2 system-ui, sans-serif;
+}
+.mark {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 5px;
+  outline: 2px solid var(--edge);
+  outline-offset: 2px;
+  --edge: #b65c00;
+  --fill: #fff3db;
+  --ink: #613700;
+}
+.high {
+  --edge: #bd3b50;
+  --fill: #fff0f2;
+  --ink: #861a38;
+}
+.tag {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 3px);
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  background: var(--fill);
+  color: var(--ink);
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+.tag.below { top: calc(100% + 3px); bottom: auto; }
+.pulse { animation: pulse 850ms ease-out 2; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 2px var(--edge); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse { animation: none; outline-width: 4px; }
+}

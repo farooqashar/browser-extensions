@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Time Zone Hover</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <img src="/icon/48.png" width="38" height="38" alt="">
+        <div>
+          <h1>Time Zone Hover</h1>
+          <p>See any time in your local zone.</p>
+        </div>
+      </header>
+
+      <section class="local" aria-label="Current local time">
+        <div class="eyebrow">Your local time</div>
+        <strong id="clock" class="clock">—</strong>
+        <div id="local-zone" class="zone-name"></div>
+      </section>
+
+      <section class="panel settings" aria-label="Hover and display settings">
+        <label class="setting">
+          <span>Show hover tooltips</span>
+          <input id="enabled" type="checkbox" role="switch" disabled>
+        </label>
+        <label class="setting">
+          <span>Mute on this site<small id="site-name">No website available</small></span>
+          <input id="mute" type="checkbox" role="switch" disabled>
+        </label>
+        <label class="setting">
+          <span>Time format</span>
+          <select id="format" disabled>
+            <option value="12h">12-hour</option>
+            <option value="24h">24-hour</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel" aria-labelledby="pinned-heading">
+        <h2 id="pinned-heading">Pinned zones</h2>
+        <p class="hint">Show these alongside your local time.</p>
+        <form id="pin-form">
+          <input id="pin-zone" type="search" list="zone-options" placeholder="Find a city or IANA zone" aria-label="Time zone to pin" autocomplete="off" disabled required>
+          <datalist id="zone-options"></datalist>
+          <button id="pin-add" type="submit" disabled>Add</button>
+        </form>
+        <ul id="pinned-list" aria-label="Pinned time zones" hidden></ul>
+      </section>
+
+      <section class="panel tester" aria-labelledby="tester-heading">
+        <h2 id="tester-heading">Try a time</h2>
+        <input id="test-input" type="search" aria-label="Test a time string" placeholder="e.g. 3:30 PM PST" maxlength="400" autocomplete="off">
+        <div id="result" aria-live="polite"></div>
+      </section>
+      <p id="settings-message" class="hint" role="status"></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page Change Watcher</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">WATCHLIST</p>
+        <h1>Page Change Watcher</h1>
+        <p>Know when the parts of a page you care about change.</p>
+      </header>
+      <div class="top-actions">
+        <button type="button" id="pick" class="primary">Pick element on this page</button>
+        <button type="button" id="check-all" disabled>Check all now</button>
+      </div>
+      <p id="status" role="status"></p>
+      <section aria-labelledby="watching">
+        <h2 id="watching">Watched elements</h2>
+        <div id="watchers"></div>
+        <p class="empty" id="empty">No watched elements yet. Pick a price, a stock status, or any text you want to keep an eye on.</p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
