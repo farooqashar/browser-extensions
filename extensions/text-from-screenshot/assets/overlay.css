@@ -1,0 +1,45 @@
+:host {
+  all: initial !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  color-scheme: light dark;
+  font: 14px/1.45 system-ui, sans-serif;
+  --paper: #fff;
+  --ink: #182332;
+  --muted: #49566b;
+  --line: #cfd8e5;
+  --tint: #e6f2ff;
+  --accent: #124d94;
+}
+@media (prefers-color-scheme: dark) {
+  :host {
+    --paper: #192332;
+    --ink: #eef4ff;
+    --muted: #becce2;
+    --line: #43526a;
+    --tint: #253957;
+    --accent: #b8d8ff;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+.overlay { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; cursor: crosshair; touch-action: none; user-select: none; outline: 0; }
+.overlay:has(.selection[hidden]) { background: #07142480; }
+.selection { position: absolute; border: 2px solid #a4d7ff; box-shadow: 0 0 0 100vmax #07142480; pointer-events: none; }
+.hint, .dimensions { background: #16283e; color: #fff; border: 1px solid #ffffff40; border-radius: 7px; padding: 5px 9px; white-space: nowrap; pointer-events: none; }
+.hint { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); }
+.dimensions { position: absolute; top: 3px; left: 3px; font-size: 12px; }
+.dimensions.above { top: auto; bottom: calc(100% + 5px); }
+.card { position: absolute; right: 18px; bottom: 18px; width: min(360px, calc(100vw - 36px)); pointer-events: auto; background: var(--paper); color: var(--ink); padding: 14px; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 42px #08182a45; }
+.header, .controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.title { font-size: 14px; }
+.badge { border-radius: 99px; background: var(--tint); color: var(--accent); font-size: 12px; padding: 3px 8px; }
+.badge:empty { display: none; }
+.body { margin: 11px 0; }
+.notice { color: var(--muted); margin: 0; }
+.result { width: 100%; min-height: 86px; max-height: 45vh; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 8px; color: var(--ink); background: var(--paper); font: inherit; }
+.controls { justify-content: flex-end; }
+button { cursor: pointer; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); padding: 5px 10px; font: 600 13px/1.5 system-ui, sans-serif; }
+button:hover, .primary { background: var(--tint); color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

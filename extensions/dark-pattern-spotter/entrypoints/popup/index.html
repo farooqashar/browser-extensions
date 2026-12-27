@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dark Pattern Spotter</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">BROWSE WITH A SECOND LOOK</p>
+        <h1>Dark Pattern Spotter</h1>
+        <p id="summary" role="status">Looking for patterns…</p>
+      </header>
+      <div class="tools">
+        <label><input type="checkbox" id="highlights" disabled> Highlight on page</label>
+        <button type="button" id="rescan" disabled>Rescan</button>
+      </div>
+      <button type="button" id="uncheck" class="primary" hidden>Uncheck all pre-checked boxes</button>
+      <p id="status" role="status"></p>
+      <div id="groups"></div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

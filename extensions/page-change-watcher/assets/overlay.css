@@ -1,0 +1,14 @@
+:host {
+  all: initial !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  font: 600 13px/1.35 system-ui, sans-serif;
+}
+[hidden] { display: none !important; }
+.outline { position: absolute; box-sizing: border-box; outline: 2px solid #4488ff; outline-offset: -1px; border-radius: 2px; background: #4488ff16; }
+.preview, .instructions, .toast { position: absolute; box-sizing: border-box; padding: 6px 10px; border: 1px solid #ffffff40; border-radius: 7px; background: #152742; color: #fff; box-shadow: 0 5px 16px #10234244; }
+.preview { max-width: min(400px, calc(100vw - 12px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.instructions { left: 50%; top: 12px; transform: translateX(-50%); text-align: center; }
+.toast { right: 14px; bottom: 14px; max-width: calc(100vw - 28px); }
