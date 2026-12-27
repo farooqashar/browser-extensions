@@ -152,7 +152,8 @@ async function handlePage(message: PageMessage, sender: Browser.runtime.MessageS
   const tab = sender.tab?.id === undefined ? undefined : await browser.tabs.get(sender.tab.id);
   if (!url || url !== watchableUrl(tab?.url)) return { ok: false, error: 'This page is no longer active.' };
   if (message.type === 'live-list') {
-    return { ok: true, targets: (await readWatchers()).filter((entry) => entry.url === url).map(({ id, selector }) => ({ id, selector })) };
+    return { ok: true, targets: (await readWatchers()).filter((entry) => entry.url === url)
+      .map(({ id, selector, latestText }) => ({ id, selector, latestText })) };
   }
   if (message.type === 'live-update') {
     const samples = new Map(message.samples.map(({ id, text }) => [id, text]));

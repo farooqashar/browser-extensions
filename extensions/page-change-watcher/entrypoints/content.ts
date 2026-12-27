@@ -2,7 +2,7 @@ import { browser } from 'wxt/browser';
 import overlayCss from '../assets/overlay.css?inline';
 import { send, type Response } from '../utils/messages';
 import { WATCHERS } from '../utils/storage';
-import { buildCssSelector, snapshotElement, type Watcher } from '../utils/watcher';
+import { buildCssSelector, readLiveSample, snapshotElement, type Watcher } from '../utils/watcher';
 
 function mount() {
   const host = document.createElement('div');
@@ -100,10 +100,9 @@ function startPicker(): Promise<Element | null> {
 }
 
 function startLiveChecks() {
-  type Target = { id: string; selector: string };
+  type Target = Pick<Watcher, 'id' | 'selector' | 'latestText'>;
   let url = '';
   let targets: Target[] = [];
-  const reported = new Map<string, string>();
   let revision = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const observer = new MutationObserver(schedule);
@@ -121,27 +120,16 @@ function startLiveChecks() {
       void refresh();
       return;
     }
-    const batch = targets.flatMap(({ selector, id }) => {
-      const matches = document.querySelectorAll(selector);
-      if (matches.length !== 1) return [];
-      const text = snapshotElement(matches.item(0));
-      if (reported.get(id) === text) return [];
-      reported.set(id, text);
-      return [{ id, text }];
+    const batch = targets.flatMap((target) => {
+      const result = readLiveSample(document, target);
+      return result ? [result] : [];
     });
     if (!batch.length) return;
-    const current = revision;
-    const response = await send({ type: 'live-update', url, samples: batch });
-    if (!response.ok && current === revision) {
-      for (const { id, text } of batch) {
-        if (reported.get(id) === text) reported.delete(id);
-      }
-    }
+    await send({ type: 'live-update', url, samples: batch });
   }
 
   async function refresh() {
     const locationUrl = location.href;
-    if (locationUrl !== url) reported.clear();
     url = locationUrl;
     const current = ++revision;
     observer.disconnect();
@@ -150,13 +138,18 @@ function startLiveChecks() {
     if (!response.ok || current !== revision || locationUrl !== location.href) return;
     targets = response.targets ?? [];
     if (targets.length) {
-      observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['id', 'aria-label', 'data-testid'] });
+      observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['id', 'data-testid'] });
       schedule();
     }
   }
 
   window.addEventListener('popstate', refresh);
   window.addEventListener('hashchange', refresh);
+  const sampleVisible = () => {
+    if (targets.length && document.visibilityState === 'visible') schedule();
+  };
+  document.addEventListener('visibilitychange', sampleVisible);
+  setInterval(sampleVisible, 30_000);
   const { navigation } = window as Window & { navigation?: EventTarget };
   navigation?.addEventListener('currententrychange', refresh);
   browser.storage.onChanged.addListener((changes, area) => {
@@ -164,13 +157,11 @@ function startLiveChecks() {
     const onPage = (entries: unknown): Watcher[] => Array.isArray(entries)
       ? entries.filter((entry) => entry.url === location.href)
       : [];
-    const previous = new Set(onPage(changes[WATCHERS].oldValue).map(({ id }) => id));
     const matching = onPage(changes[WATCHERS].newValue);
-    if (matching.length === previous.size && matching.every(({ id }) => previous.has(id))) return;
-    if (url === location.href) {
-      for (const entry of matching) {
-        if (!previous.has(entry.id)) reported.set(entry.id, entry.baselineText);
-      }
+    if (url === location.href && matching.length === targets.length &&
+        matching.every(({ id, selector }) => targets.some((target) => target.id === id && target.selector === selector))) {
+      targets = matching;
+      return;
     }
     void refresh();
   });

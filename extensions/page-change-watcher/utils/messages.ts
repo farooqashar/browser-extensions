@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import type { PickedElement } from './watcher';
+import type { PickedElement, Watcher } from './watcher';
 
 export type Command =
   | { type: 'pick' }
@@ -16,7 +16,7 @@ export type PageMessage =
 export type ParseRequest = { type: 'parse-html'; html: string; selector: string };
 export type Response = {
   ok: true;
-  targets?: { id: string; selector: string }[];
+  targets?: Pick<Watcher, 'id' | 'selector' | 'latestText'>[];
   text?: string;
   message?: string;
 } | { ok: false; error: string };

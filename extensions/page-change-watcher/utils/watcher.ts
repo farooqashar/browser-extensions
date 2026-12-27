@@ -74,10 +74,9 @@ export function buildCssSelector(el: Element): string {
   };
   const anchored = (element: Element) => {
     if (element.id && unique('#' + CSS.escape(element.id), element)) return '#' + CSS.escape(element.id);
-    for (const attribute of ['data-testid', 'aria-label']) {
-      const value = element.getAttribute(attribute);
-      if (!value) continue;
-      const selector = `[${attribute}="${CSS.escape(value)}"]`;
+    const value = element.getAttribute('data-testid');
+    if (value) {
+      const selector = `[data-testid="${CSS.escape(value)}"]`;
       if (unique(selector, element)) return selector;
     }
   };
@@ -113,4 +112,11 @@ export function snapshotElement(element: Element): string {
   };
   visit(element);
   return normalizeSnapshot(text.join(''));
+}
+
+export function readLiveSample(doc: Document, target: Pick<Watcher, 'id' | 'selector' | 'latestText'>) {
+  const matches = doc.querySelectorAll(target.selector);
+  if (matches.length !== 1) return;
+  const text = snapshotElement(matches.item(0));
+  if (text !== target.latestText) return { id: target.id, text };
 }

@@ -1,9 +1,38 @@
-import { describe, expect, it } from 'vitest';
-import { applyCheckError, applySnapshot, computeChangeSummary, createWatcher, markAsSeen, normalizeSnapshot } from './watcher';
+import { describe, expect, it, vi } from 'vitest';
+import { applyCheckError, applySnapshot, buildCssSelector, computeChangeSummary, createWatcher, markAsSeen, normalizeSnapshot, readLiveSample } from './watcher';
 
 const makeWatcher = (text = ' In stock ') => createWatcher('https://example.com/stock', {
   title: 'Stock', label: 'Availability', selector: '#availability', text,
 }, 100);
+
+it('uses a structural selector instead of a changing aria-label', () => {
+  const element = {
+    localName: 'span', namespaceURI: null, id: '', parentElement: { children: [] as unknown[] },
+    getAttribute: (name: string) => name === 'aria-label' ? '2 units left' : null,
+    ownerDocument: { querySelectorAll: vi.fn() },
+  };
+  element.parentElement.children = [{ localName: 'span', namespaceURI: null }, element];
+  element.ownerDocument.querySelectorAll.mockReturnValue([element]);
+  vi.stubGlobal('CSS', { escape: (value: string) => value });
+  try {
+    expect(buildCssSelector(element as unknown as Element)).toBe('span:nth-of-type(2)');
+    expect(element.ownerDocument.querySelectorAll).toHaveBeenCalledExactlyOnceWith('span:nth-of-type(2)');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('resends unchanged live DOM text if a scheduled check overwrites it', () => {
+  const element = { nodeType: 1, matches: () => false, childNodes: [{ nodeType: 3, nodeValue: 'Live availability' }] };
+  const querySelectorAll = vi.fn().mockReturnValue({ length: 1, item: () => element });
+  const doc = { querySelectorAll } as unknown as Document;
+  const target = makeWatcher('Live availability');
+  expect(readLiveSample(doc, target)).toBeUndefined();
+  expect(readLiveSample(doc, applySnapshot(target, 'Fetched availability', 200)))
+    .toEqual({ id: target.id, text: 'Live availability' });
+  querySelectorAll.mockReturnValue({ length: 0 });
+  expect(readLiveSample(doc, target)).toBeUndefined();
+});
 
 describe('normalizeSnapshot', () => {
   it('collapses newlines, tabs and non-breaking spaces without changing text content', () => {
