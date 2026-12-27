@@ -32,8 +32,8 @@ function excerpt(text: string, index = 0): string {
 }
 
 export function pageKey(url: string): string {
-  const { origin, pathname } = new URL(url);
-  return origin + pathname;
+  const { origin, pathname, search } = new URL(url);
+  return origin + pathname + search;
 }
 
 export function detectCountdown(text: string, nearby = ''): CountdownMatch | undefined {

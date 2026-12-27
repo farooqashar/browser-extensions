@@ -20,8 +20,9 @@ describe('countdown detection', () => {
     expect(detectCountdown(text)).toBeUndefined();
   });
 
-  it('keys pages by origin and path, not the query or hash', () => {
-    expect(pageKey('https://shop.example:8443/order?coupon=YES#checkout')).toBe('https://shop.example:8443/order');
+  it('keys pages by origin, path, and query but ignores the hash', () => {
+    expect(pageKey('https://shop.example:8443/order?coupon=YES#checkout')).toBe('https://shop.example:8443/order?coupon=YES');
+    expect(pageKey('https://shop.example:8443/order?coupon=OTHER')).not.toBe(pageKey('https://shop.example:8443/order?coupon=YES'));
   });
 
   it('upgrades a reset or a frozen countdown detected across reloads', () => {
