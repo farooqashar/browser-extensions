@@ -120,7 +120,8 @@ export function findTimeMatches(text: string): TimeMatch[] {
     const zone = parseZone(label);
     if (!zone) continue;
 
-    const endMinutes = last ? parseClock(last) : undefined;
+    const meridiem = /[ap]m$/i.exec(first)?.[0].toLowerCase();
+    const endMinutes = last ? parseClock(last, meridiem) ?? parseClock(last) : undefined;
     if (last && endMinutes === undefined) continue;
     const minutes = last && endMinutes !== undefined
       ? parseRangeStart(first, last, endMinutes)

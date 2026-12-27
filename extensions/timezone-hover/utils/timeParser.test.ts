@@ -12,6 +12,14 @@ function convert(text: string, target = 'UTC', now = winter) {
 
 describe('findTimeMatches', () => {
   it.each([
+    ['2 PM–4 ET', 14 * 60, 16 * 60],
+    ['2 AM–4:30 ET', 2 * 60, 4 * 60 + 30],
+    ['2 PM–4 AM ET', 14 * 60, 4 * 60],
+  ])('handles a start meridiem in %s', (text, minutes, endMinutes) => {
+    expect(findTimeMatches(text)).toMatchObject([{ text, minutes, endMinutes }]);
+  });
+
+  it.each([
     '3pm PST', '3:30 PM EST', '9:00am UTC', '12:15 pm GMT+2', '11am PT',
     '2:30pm ET', '4pm CT', '6pm MT', '8am BST', '10am CEST', '9:30pm IST',
     '7am JST', '5pm AEST', '1pm SGT', '3pm KST',
