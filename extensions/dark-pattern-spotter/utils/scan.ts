@@ -67,7 +67,7 @@ function smallestMatches<T>(matches: Located<T>[], equivalent: (a: T, b: T) => b
   return matches.filter(({ element }) => !redundant.has(element));
 }
 
-export function scanDocument(initialChecked: WeakMap<HTMLInputElement, boolean>) {
+export function scanDocument(interacted: WeakSet<HTMLInputElement>) {
   const found: Located[] = [];
   const timers: Located<CountdownMatch>[] = [];
   const scarcity: Located[] = [];
@@ -76,10 +76,9 @@ export function scanDocument(initialChecked: WeakMap<HTMLInputElement, boolean>)
 
   const checkout = isCheckoutPath(location.pathname);
   for (const input of body.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
-    if (!initialChecked.has(input)) initialChecked.set(input, input.checked);
     const label = labelFor(input);
     const match = detectPrechecked({
-      checked: input.checked, defaultChecked: input.defaultChecked, initiallyChecked: initialChecked.get(input) === true,
+      checked: input.checked, userInteracted: interacted.has(input),
       label, inOptInContext: checkout || !!input.form || !!input.closest('[role="form"]'),
     });
     const labelVisible = Array.from(input.labels ?? []).some(visible);

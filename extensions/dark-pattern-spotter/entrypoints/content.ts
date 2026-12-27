@@ -74,7 +74,7 @@ export default defineContentScript({
     scope.darkPatternSpotterInstalled = true;
 
     const overlay = createOverlay();
-    const initialChecked = new WeakMap<HTMLInputElement, boolean>();
+    const interacted = new WeakSet<HTMLInputElement>();
     const documentId = crypto.getRandomValues(new Uint32Array(4)).join('-');
     let highlights = true;
     let entries: Entry[] = [];
@@ -90,7 +90,7 @@ export default defineContentScript({
 
     async function scan() {
       const page = pageKey(location.href);
-      const { found, timers } = scanDocument(initialChecked);
+      const { found, timers } = scanDocument(interacted);
       const observations = timers.map(({ element, match }) => ({ selector: selectorFor(element), seconds: match.seconds }));
       const message: BackgroundMessage = { type: 'observe-timers', page, documentId, timers: observations };
       const resetting: string[] = observations.length
@@ -161,7 +161,7 @@ export default defineContentScript({
           await runScan(true);
           let unchecked = 0;
           for (const entry of entries.filter(isActionable)) {
-            if (!isActionable(entry)) continue;
+            if (!isActionable(entry) || interacted.has(entry.element)) continue;
             entry.element.click();
             if (!entry.element.checked) unchecked++;
           }
@@ -186,13 +186,14 @@ export default defineContentScript({
       highlights = settings[HIGHLIGHTS] !== false;
       updateOverlay();
     }).catch(() => {});
-    document.addEventListener('change', (event) => {
+    document.addEventListener('click', (event) => {
       const target = event.target;
-      if (event.isTrusted && target instanceof HTMLInputElement && target.type === 'checkbox' && !initialChecked.has(target)) {
-        initialChecked.set(target, !target.checked);
+      if (event.isTrusted && target instanceof HTMLInputElement && target.type === 'checkbox') {
+        interacted.add(target);
+        schedule();
       }
-      schedule();
     }, true);
+    document.addEventListener('change', schedule, true);
     const observer = new MutationObserver(schedule);
     observer.observe(document.documentElement, {
       subtree: true, childList: true, characterData: true, attributes: true,

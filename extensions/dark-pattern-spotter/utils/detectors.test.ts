@@ -45,7 +45,7 @@ describe('countdown detection', () => {
 });
 
 describe('pre-checked opt-ins', () => {
-  const checked = { checked: true, defaultChecked: true, initiallyChecked: true, inOptInContext: true };
+  const checked = { checked: true, userInteracted: false, inOptInContext: true };
 
   it.each(['Send newsletter updates', 'Add a protection plan', 'Enable auto-renewal', 'Receive third-party SMS offers', 'Include a tip'])('flags %s', (label) => {
     expect(detectPrechecked({ ...checked, label })).toMatchObject({ category: 'prechecked', severity: 'high' });
@@ -55,10 +55,18 @@ describe('pre-checked opt-ins', () => {
     expect(detectPrechecked({ ...checked, label })).toBeUndefined();
   });
 
-  it('flags initially checked scripted opt-ins, not manual opt-ins or already unchecked extras', () => {
-    const input = { ...checked, defaultChecked: false, label: 'Join our newsletter' };
+  it.each([
+    'Do not send marketing emails', 'Don’t send promotions', 'Opt out of SMS', 'Opt-out of offers',
+    'Unsubscribe from newsletter', 'Decline insurance', 'No marketing emails', 'Stop sending updates',
+  ])('does not flag an opt-out: %s', (label) => {
+    expect(detectPrechecked({ ...checked, label })).toBeUndefined();
+  });
+
+  it('flags a scripted checkbox checked after the first scan, not a manual opt-in', () => {
+    const input = { ...checked, label: 'Join our newsletter' };
+    expect(detectPrechecked({ ...input, checked: false })).toBeUndefined();
     expect(detectPrechecked(input)).toBeDefined();
-    expect(detectPrechecked({ ...input, initiallyChecked: false })).toBeUndefined();
+    expect(detectPrechecked({ ...input, userInteracted: true })).toBeUndefined();
     expect(detectPrechecked({ ...input, checked: false })).toBeUndefined();
     expect(detectPrechecked({ ...input, inOptInContext: false })).toBeUndefined();
   });

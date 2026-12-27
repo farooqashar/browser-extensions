@@ -18,6 +18,7 @@ export type TimerRecord = TimerObservation & { resetting: boolean };
 const URGENCY = /\b(?:offer ends?|limited[ -]time|hurry|flash sale|cart (?:is )?reserved|expires? in|act now|ends? in|time left|remaining)\b/i;
 const OPT_IN = /\b(?:market(?:ing)|newsletters?|promotions?|promotional|offers?|updates|recurring|auto[ -]?renew(?:al|s|ing)?|insurance|protection plans?|warrant(?:y|ies)|tips?|donations?|sms|partners?|third[ -]part(?:y|ies)|add[ -]?ons?)\b/i;
 const BENIGN = /\b(?:same as (?:my |the )?(?:shipping|billing)(?: address)?|use (?:my |the )?(?:shipping|billing) address|(?:agree|accept) (?:to )?(?:the )?(?:terms|privacy policy))\b/i;
+const OPT_OUT = /\b(?:do not|don['’]t|opt[ -]out|unsubscribe|decline|no marketing|stop sending)\b/i;
 const SCARCITY = /\b(?:only\s+\d[\d,]*\s+(?:units?\s+|items?\s+)?left(?:\s+in stock)?|\d[\d,]*\s+people\s+(?:are\s+)?viewing\b.{0,45}\bright now|high demand|selling fast)\b/i;
 const SHAMING = /\b(?:i (?:hate|dislike|don['’]t like) (?:saving|discounts?|deals?)|i (?:prefer|would rather) (?:pay(?:ing)? (?:the )?(?:full price|more)|(?:miss|skip)(?:ing)? (?:out|savings))|i (?:don['’]t|do not) want to (?:save|(?:get|receive) (?:a )?(?:discount|savings)))\b/i;
 
@@ -94,11 +95,11 @@ export function isCheckoutPath(pathname: string): boolean {
 }
 
 export function detectPrechecked(input: {
-  checked: boolean; defaultChecked: boolean; initiallyChecked: boolean; label: string; inOptInContext: boolean;
+  checked: boolean; userInteracted: boolean; label: string; inOptInContext: boolean;
 }): Match | undefined {
   const label = cleanText(input.label);
-  if (!input.inOptInContext || !input.checked || (!input.defaultChecked && !input.initiallyChecked) ||
-      BENIGN.test(label) || !OPT_IN.test(label)) return;
+  if (!input.inOptInContext || !input.checked || input.userInteracted ||
+      BENIGN.test(label) || OPT_OUT.test(label) || !OPT_IN.test(label)) return;
   return {
     category: 'prechecked', severity: 'high', title: 'Pre-checked opt-in',
     reason: 'This box was already selected. Leaving it checked may add an extra, start a subscription, or opt you into messages.',
