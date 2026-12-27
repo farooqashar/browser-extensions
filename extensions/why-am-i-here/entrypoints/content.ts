@@ -105,6 +105,9 @@ export default defineContentScript({
 
     function renderPrompt(): HTMLElement {
       const overlay = node('div', 'overlay');
+      for (const type of ['keydown', 'keypress', 'keyup', 'input']) {
+        overlay.addEventListener(type, (event) => event.stopPropagation());
+      }
       const dialog = node('form', 'dialog');
       dialog.setAttribute('role', 'dialog');
       dialog.setAttribute('aria-modal', 'true');
