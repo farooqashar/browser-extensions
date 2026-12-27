@@ -1,6 +1,6 @@
 import { conversionDetails } from '../utils/conversionDetails';
 import { defaults, localZone, onPreferencesChanged, readPreferences } from '../utils/preferences';
-import { findTimeMatches } from '../utils/timeParser';
+import { hoveredTime } from '../utils/hoveredTime';
 import tooltipCss from '../assets/tooltip.css?inline';
 
 function caretAtPoint(x: number, y: number): { node: Node; offset: number } | undefined {
@@ -40,42 +40,28 @@ export default defineContentScript({
 
     function inspect(x: number, y: number): void {
       const caret = caretAtPoint(x, y);
-      const text = caret?.node.nodeValue;
-      if (!caret || !text) return hide();
-
-      const start = Math.max(caret.offset - 160, 0);
-      const sample = text.slice(start, caret.offset + 160);
-      const range = document.createRange();
-      for (const match of findTimeMatches(sample)) {
-        const index = start + match.index;
-        const end = index + match.text.length;
-        if (caret.offset < index || caret.offset > end) continue;
-        range.setStart(caret.node, index);
-        range.setEnd(caret.node, end);
-        const rect = [...range.getClientRects()].find((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
-        if (!rect) continue;
-        if (active?.node === caret.node && active.index === index && active.text === match.text) return;
-        hide();
-        tooltip = document.createElement('div');
-        tooltip.setAttribute('role', 'tooltip');
-        const shadow = tooltip.attachShadow({ mode: 'closed' });
-        if (!stylesheet) {
-          stylesheet = new CSSStyleSheet();
-          stylesheet.replaceSync(tooltipCss);
-        }
-        shadow.adoptedStyleSheets = [stylesheet];
-        shadow.append(conversionDetails(match, localZone, prefs));
-        document.documentElement.append(tooltip);
-        const box = tooltip.getBoundingClientRect();
-        const left = Math.max(8, Math.min(rect.left, innerWidth - box.width - 8));
-        const below = rect.bottom + 7;
-        const top = below + box.height <= innerHeight - 8 ? below : Math.max(8, rect.top - box.height - 7);
-        tooltip.style.setProperty('--time-zone-hover-left', left + 'px');
-        tooltip.style.setProperty('--time-zone-hover-top', top + 'px');
-        active = { node: caret.node, index, text: match.text };
-        return;
-      }
+      const hit = caret && hoveredTime(caret, document.createRange(), x, y);
+      if (!hit) return hide();
+      const { match, rect, node, index } = hit;
+      if (active?.node === node && active.index === index && active.text === match.text) return;
       hide();
+      tooltip = document.createElement('div');
+      tooltip.setAttribute('role', 'tooltip');
+      const shadow = tooltip.attachShadow({ mode: 'closed' });
+      if (!stylesheet) {
+        stylesheet = new CSSStyleSheet();
+        stylesheet.replaceSync(tooltipCss);
+      }
+      shadow.adoptedStyleSheets = [stylesheet];
+      shadow.append(conversionDetails(match, localZone, prefs));
+      document.documentElement.append(tooltip);
+      const box = tooltip.getBoundingClientRect();
+      const left = Math.max(8, Math.min(rect.left, innerWidth - box.width - 8));
+      const below = rect.bottom + 7;
+      const top = below + box.height <= innerHeight - 8 ? below : Math.max(8, rect.top - box.height - 7);
+      tooltip.style.setProperty('--time-zone-hover-left', left + 'px');
+      tooltip.style.setProperty('--time-zone-hover-top', top + 'px');
+      active = { node, index, text: match.text };
     }
 
     function onMove(event: MouseEvent): void {
