@@ -62,7 +62,11 @@ export async function saveCurrentWindow(
   if (!closeAfterSave) return { session, closed: 0, notClosed: 0 };
 
   const captured = new Map(tabs
-    .filter((tab) => tab.id !== undefined && isRestorableUrl(tab.url?.trim()))
+    .filter((tab) => {
+      const url = tab.url?.trim();
+      return tab.id !== undefined && isRestorableUrl(url) &&
+        !(import.meta.env.FIREFOX && new URL(url).protocol === 'file:');
+    })
     .map((tab) => [tab.id!, tab.url]));
   const originalWindow = tabs[0]!.windowId;
   const current = await windowTabs(originalWindow).catch(() => []);
