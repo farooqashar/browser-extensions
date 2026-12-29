@@ -1,3 +1,6 @@
 packages:
   - extensions/*
   - packages/*
+
+overrides:
+  'linkedom@0.18.15>htmlparser2': 11.0.0
